@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="New Year 2027 - Cinematic one-page celebration with realtime countdown, 3D particles, fireworks and a magical 2026 to 2027 transformation.">
+  <meta name="theme-color" content="#0a0a14">
+  <title>Happy New Year 2027 | A New Beginning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="animations.css">
+</head>
+<body>
+  <!-- Ambient background -->
+  <div class="bg-layer bg-layer--image" aria-hidden="true"></div>
+  <div class="bg-layer bg-layer--overlay" aria-hidden="true"></div>
+  <div class="bg-layer bg-layer--aurora" aria-hidden="true"></div>
+  <div class="bg-layer bg-layer--vignette" aria-hidden="true"></div>
+
+  <!-- FX layers -->
+  <div id="three-root" class="fx-layer fx-layer--three" aria-hidden="true"></div>
+  <canvas id="fireworks-canvas" class="fx-layer fx-layer--fireworks" aria-hidden="true"></canvas>
+  <canvas id="ambient-canvas" class="fx-layer fx-layer--ambient" aria-hidden="true"></canvas>
+  <canvas id="transition-canvas" class="fx-layer fx-layer--transition" aria-hidden="true"></canvas>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <span class="cursor__dot"></span>
+    <span class="cursor__ring"></span>
+  </div>
+
+  <!-- Main single-screen app -->
+  <div class="app" id="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand" aria-label="New Year Celebration">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 16.9 6.2 20l1.1-6.6L2.6 8.8l6.5-.9L12 2z"/>
+          </svg>
+        </span>
+        <span class="brand__name">NY <span class="brand__accent">2027</span></span>
+      </div>
+
+      <div class="topbar__center">
+        <div class="datetime-pill" aria-label="Ngày giờ hiện tại theo giờ Việt Nam">
+          <span class="datetime-pill__label">Vietnam</span>
+          <span class="datetime-pill__date" id="current-date">--</span>
+          <span class="datetime-pill__sep" aria-hidden="true"></span>
+          <span class="datetime-pill__time" id="current-time">--:--:--</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- CENTER STAGE -->
+    <main class="stage" id="stage">
+      <div class="stage__glow stage__glow--a" aria-hidden="true"></div>
+      <div class="stage__glow stage__glow--b" aria-hidden="true"></div>
+
+      <p class="eyebrow" id="eyebrow">
+        <span class="eyebrow__line"></span>
+        <span class="eyebrow__text">The Moment Awaits</span>
+        <span class="eyebrow__line"></span>
+      </p>
+
+      <p class="headline" id="headline">
+        <span class="headline__text headline__text--hidden" id="headline-text" aria-hidden="true">HAPPY NEW YEAR</span>
+      </p>
+
+      <!-- YEAR DISPLAY (2026 -> 2027 transformation target) -->
+      <div class="year-stage" id="year-stage" aria-label="Năm">
+        <div class="year-stage__aura" aria-hidden="true"></div>
+
+        <div class="year-display" id="year-display">
+          <span class="year-display__digit" data-digit="2">2</span>
+          <span class="year-display__digit" data-digit="0">0</span>
+          <span class="year-display__digit" data-digit="2">2</span>
+          <span class="year-display__digit year-display__digit--changing" id="year-changing-digit" data-digit="6">6</span>
+        </div>
+
+        <!-- Canvas overlay used for the 6 -> 7 particle morph -->
+        <canvas id="year-morph-canvas" class="year-morph-canvas" aria-hidden="true"></canvas>
+      </div>
+
+      <p class="subheadline" id="subheadline">
+        <span class="subheadline__text" id="subheadline-text">A NEW BEGINNING</span>
+      </p>
+
+      <!-- COUNTDOWN -->
+      <section class="countdown" aria-labelledby="countdown-label">
+        <p class="countdown__label" id="countdown-label">
+          <span class="countdown__label-dot" aria-hidden="true"></span>
+          <span id="countdown-label-text">COUNTDOWN TO 2027</span>
+        </p>
+
+        <div class="countdown__grid" id="countdown-grid">
+          <div class="countdown-unit">
+            <div class="countdown-unit__card">
+              <span class="countdown-unit__value" id="cd-days">00</span>
+            </div>
+            <span class="countdown-unit__name">Days</span>
+          </div>
+          <div class="countdown-sep" aria-hidden="true"><span></span><span></span></div>
+          <div class="countdown-unit">
+            <div class="countdown-unit__card">
+              <span class="countdown-unit__value" id="cd-hours">00</span>
+            </div>
+            <span class="countdown-unit__name">Hours</span>
+          </div>
+          <div class="countdown-sep" aria-hidden="true"><span></span><span></span></div>
+          <div class="countdown-unit">
+            <div class="countdown-unit__card">
+              <span class="countdown-unit__value" id="cd-minutes">00</span>
+            </div>
+            <span class="countdown-unit__name">Minutes</span>
+          </div>
+          <div class="countdown-sep" aria-hidden="true"><span></span><span></span></div>
+          <div class="countdown-unit">
+            <div class="countdown-unit__card">
+              <span class="countdown-unit__value" id="cd-seconds">00</span>
+            </div>
+            <span class="countdown-unit__name">Seconds</span>
+          </div>
+        </div>
+
+        <p class="countdown__target" id="countdown-target">Mục tiêu: 01/01/2027 00:00:00 (GMT+7)</p>
+      </section>
+
+      <!-- MESSAGE -->
+      <p class="message" id="message">
+        <span id="message-text">Chúc bạn một năm mới bình an, hạnh phúc, thành công và tràn đầy những điều tuyệt vời.</span>
+      </p>
+
+
+    </main>
+
+    <!-- BOTTOM -->
+    <footer class="bottombar">
+      <div class="bottombar__line" aria-hidden="true"></div>
+      <p class="bottombar__text">
+        <span class="bottombar__spark" aria-hidden="true">✦</span>
+        <span id="bottom-text">A NEW BEGINNING</span>
+        <span class="bottombar__spark" aria-hidden="true">✦</span>
+      </p>
+      <div class="bottombar__line" aria-hidden="true"></div>
+    </footer>
+  </div>
+
+
+
+  <noscript>
+    <div class="noscript-banner">Trang này cần JavaScript để hiển thị đếm ngược và hiệu ứng.</div>
+  </noscript>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <!-- Fallback countdown (works even if ES modules are blocked, e.g. file://) -->
+  <script>
+  (function () {
+    var VN_OFFSET_MS = 7 * 60 * 60 * 1000;
+    var TARGET = Date.UTC(2027, 0, 1, 0, 0, 0) - VN_OFFSET_MS;
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function parts(ms) { var d = new Date(ms + VN_OFFSET_MS); return { y:d.getUTCFullYear(), mo:d.getUTCMonth(), da:d.getUTCDate(), h:d.getUTCHours(), mi:d.getUTCMinutes(), s:d.getUTCSeconds(), wd:d.getUTCDay() }; }
+    function fmtDate(ms) { var p = parts(ms); var w = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy']; return w[p.wd] + ', ' + pad2(p.da) + '/' + pad2(p.mo + 1) + '/' + p.y; }
+    function fmtTime(ms) { var p = parts(ms); return pad2(p.h) + ':' + pad2(p.mi) + ':' + pad2(p.s); }
+    function nextMidnight(ms) { var p = parts(ms); var t = Date.UTC(p.y, p.mo, p.da, 0, 0, 0) - VN_OFFSET_MS + 86400000; if (t <= ms) t += 86400000; return t; }
+    function setText(id, value) { var el = document.getElementById(id); if (el) el.textContent = String(value); }
+    function tick() {
+      if (window.__ny2027ModuleReady) return;
+      var now = Date.now();
+      setText('current-date', fmtDate(now));
+      setText('current-time', fmtTime(now));
+      var isPast = now >= TARGET;
+      var target = isPast ? nextMidnight(now) : TARGET;
+      var diff = Math.max(0, target - now);
+      var sec = Math.floor(diff / 1000);
+      setText('cd-days', pad2(Math.floor(sec / 86400)));
+      setText('cd-hours', pad2(Math.floor((sec % 86400) / 3600)));
+      setText('cd-minutes', pad2(Math.floor((sec % 3600) / 60)));
+      setText('cd-seconds', pad2(sec % 60));
+      var label = document.getElementById('countdown-label');
+      if (label) label.textContent = isPast ? 'COUNTDOWN TO TOMORROW' : "COUNTDOWN TO NEW YEAR'S MOMENT";
+      var targetEl = document.getElementById('countdown-target');
+      if (targetEl) { var tp = parts(target); targetEl.textContent = 'Mục tiêu: ' + pad2(tp.da) + '/' + pad2(tp.mo + 1) + '/' + tp.y + ' ' + pad2(tp.h) + ':' + pad2(tp.mi) + ':' + pad2(tp.s) + ' (GMT+7)'; }
+      if (isPast) {
+        var y = document.getElementById('year-changing-digit'); if (y) y.textContent = '7';
+        var h = document.getElementById('headline-text'); if (h) { h.classList.remove('headline__text--hidden'); h.classList.add('headline__text--reveal'); h.style.opacity='1'; h.style.transform='none'; h.style.filter='none'; h.removeAttribute('aria-hidden'); }
+        var msg = document.getElementById('message-text'); if (msg && (msg.textContent.indexOf('năm mới bình an')===0 || msg.textContent.indexOf('Chúc bạn một năm mới')===0)) msg.textContent = 'Chúc bạn một ngày mới bình an, hạnh phúc và tràn đầy năng lượng tích cực.';
+      }
+    }
+    tick();
+    setInterval(tick, 250);
+  })();
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
